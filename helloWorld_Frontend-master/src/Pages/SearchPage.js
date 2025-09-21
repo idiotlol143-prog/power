@@ -1,23 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import "./SearchPage.css";
-  return (
-    <div className="search-container">
-      <div className="search-input-container">
-        <input
-          type="text"
-          placeholder="Search users by name or designation..."
-          className="search-input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </div>
-      <div className="cards-container">
-        {loading ? (
-          <div className="no-results">Loading...</div>
-        ) : filtered.length === 0 ? (
-          <div className="no-results">No profiles found.</div>
-        ) : (ePopup = ({ profile, onClose, onMessage }) => {
+import "./SearchPage.css"; // Styles for search page
+
+const UserProfilePopup = ({ profile, onClose, onMessage }) => {
   if (!profile) return null;
 
   return (
@@ -84,18 +69,40 @@ import "./SearchPage.css";
 
 const ProfileCard = ({ profile, onClick }) => (
   <div className="profile-card" onClick={() => onClick(profile)}>
-    <div className="profile-image-container">
+    <div className="thumbnail-container">
       {profile.profilePic ? (
         <img 
           src={profile.profilePic.startsWith('http') ? profile.profilePic : `http://localhost:8060${profile.profilePic}`} 
           alt={profile.name || profile.username} 
-          className="profile-image" 
+          className="thumbnail-image" 
         />
       ) : (
-        <span>{(profile.name || profile.username)[0]}</span>
+        <div className="thumbnail-placeholder">
+          <span className="placeholder-text">{(profile.name || profile.username)[0]}</span>
+        </div>
       )}
     </div>
-    <h3 className="profile-name">{profile.name || profile.username}</h3>
+    <div className="card-details">
+      <div className="profile-info">
+        <div className="avatar-container">
+          {profile.profilePic ? (
+            <img 
+              src={profile.profilePic.startsWith('http') ? profile.profilePic : `http://localhost:8060${profile.profilePic}`} 
+              alt={profile.name || profile.username} 
+              className="avatar-image" 
+            />
+          ) : (
+            <span className="avatar-placeholder">{(profile.name || profile.username)[0]}</span>
+          )}
+        </div>
+        <div className="text-content">
+          <h3 className="profile-name">{profile.name || profile.username}</h3>
+          {profile.designation && (
+            <p className="profile-designation">{profile.designation}</p>
+          )}
+        </div>
+      </div>
+    </div>
   </div>
 );
 

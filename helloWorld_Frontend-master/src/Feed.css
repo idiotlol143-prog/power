@@ -1,0 +1,86 @@
+.card-container {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  min-height: 400px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateX(0);
+  transition: transform 600ms ease-in-out;
+}
+
+/* Enter from right */
+.slide-left-enter {
+  transform: translateX(100%);
+}
+
+.slide-left-enter-active {
+  transform: translateX(0);
+  transition: transform 600ms ease-in-out;
+}
+
+/* Exit to left */
+.slide-left-exit {
+  transform: translateX(0);
+}
+
+.slide-left-exit-active {
+  transform: translateX(-100%);
+  transition: transform 600ms ease-in-out;
+}
+
+/* Enter from left */
+.slide-right-enter {
+  transform: translateX(-100%);
+}
+
+.slide-right-enter-active {
+  transform: translateX(0);
+  transition: transform 600ms ease-in-out;
+}
+
+/* Exit to right */
+.slide-right-exit {
+  transform: translateX(0);
+}
+
+.slide-right-exit-active {
+  transform: translateX(100%);
+  transition: transform 600ms ease-in-out;
+}
+
+.navigation-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 10px;
+}
+
+.nav-button {
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2563eb;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.nav-button:hover {
+  background-color: #1d4ed8;
+}
+
+.nav-button:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+}

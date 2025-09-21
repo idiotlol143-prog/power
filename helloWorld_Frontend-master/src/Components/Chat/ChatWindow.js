@@ -182,17 +182,11 @@ const ChatWindow = () => {
       >
         <input
           type="text"
-          className="flex-1 px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
-          placeholder="Type your message..."
+          className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+          placeholder="Type your message and press Enter..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />
-        <button
-          type="submit"
-          className="ml-4 px-6 py-2 bg-gradient-to-r from-green-500 to-blue-500 hover:opacity-90 rounded-lg shadow-md transition text-white font-medium"
-        >
-          {editMessageId ? "Update" : "Send"}
-        </button>
       </form>
     </div>
   );

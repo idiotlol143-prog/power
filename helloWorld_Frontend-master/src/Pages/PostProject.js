@@ -3,6 +3,7 @@ import { useAuth } from "../AuthContext";
 import { useAppContext } from "../AppContext";
 import { useNavigate } from "react-router-dom";
 import { createPost } from "../api/posts";
+import Logo from "../Components/Logo/Logo";
 
 async function uploadImage(file) {
   const formData = new FormData();
@@ -36,7 +37,6 @@ const PostProject = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
-  const [preview, setPreview] = useState(null);
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -50,7 +50,6 @@ const PostProject = () => {
     const { name, value, files } = e.target;
     if (name === "image") {
       setForm((f) => ({ ...f, image: files[0] }));
-      setPreview(files[0] ? URL.createObjectURL(files[0]) : null);
     } else {
       setForm((f) => ({ ...f, [name]: value }));
     }
@@ -98,7 +97,6 @@ const PostProject = () => {
         navigate("/profile");
       }, 1200);
       setForm({ name: "", description: "", stack: "", image: null, category: "Web Development", content: "" });
-      setPreview(null);
     } catch (err) {
       if (err.message.includes("403")) {
         setError("Forbidden: You are not authorized to create posts. Please login.");
@@ -110,19 +108,31 @@ const PostProject = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-black">
-      <div className="bg-gray-900 p-8 rounded-xl shadow-lg w-full max-w-2xl border border-gray-800">
-        <h2 className="text-2xl font-bold text-green-400 mb-6 text-center">Post a New Project</h2>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-[#07031c] via-slate-700 to-black">
+      <div className="bg-gray-900/90 backdrop-blur-sm p-8 rounded-xl shadow-lg w-full max-w-2xl border-2 border-slate-500">
+        <Logo />
+        <h2 className="text-2xl font-bold text-slate-200 mb-6 text-center">Post a New Project</h2>
         <form onSubmit={handleSubmit} className="space-y-5">
-          <input
-            type="text"
-            name="name"
-            placeholder="Project Name"
-            className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
-            value={form.name}
-            onChange={handleChange}
-            required
-          />
+          <div className="grid grid-cols-2 gap-4">
+            <input
+              type="text"
+              name="name"
+              placeholder="Project Name"
+              className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+              value={form.name}
+              onChange={handleChange}
+              required
+            />
+            <input
+              type="text"
+              name="content"
+              placeholder="Project Content"
+              className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+              value={form.content}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
           <textarea
             name="description"
@@ -133,17 +143,7 @@ const PostProject = () => {
             required
           />
 
-          <div className="grid grid-cols-2 gap-4">
-            <input
-              type="text"
-              name="content"
-              placeholder="Project Content"
-              className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
-              value={form.content}
-              onChange={handleChange}
-              required
-            />
-
+          <div className="grid grid-cols-3 gap-4">
             <input
               type="text"
               name="stack"
@@ -152,9 +152,7 @@ const PostProject = () => {
               value={form.stack}
               onChange={handleChange}
             />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
+            
             <select
               name="category"
               className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500"
@@ -169,7 +167,7 @@ const PostProject = () => {
               ))}
             </select>
 
-            <div className="space-y-2">
+            <div>
               <input
                 type="file"
                 name="image"
@@ -177,9 +175,6 @@ const PostProject = () => {
                 onChange={handleChange}
                 className="w-full px-4 py-2 rounded-lg bg-gray-800 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-green-500 file:text-white hover:file:bg-green-600"
               />
-              {preview && (
-                <img src={preview} alt="Preview" className="w-full h-32 object-cover rounded-lg" />
-              )}
             </div>
           </div>
 
