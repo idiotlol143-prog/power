@@ -5,156 +5,158 @@ import { swipePost } from "../../api/swipes";
 import { leftSwipePost } from "../../api/leftSwipes";
 import { useAuth } from "../../AuthContext";
 import { useAppContext } from "../../AppContext";
+import "./Feed.css";
 
 const Feed = ({ onRightSwipe, onLeftSwipe }) => {
   const [posts, setPosts] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [animationDirection, setAnimationDirection] = useState('');
+  const [direction, setDirection] = useState(null);
   const { user } = useAuth();
   const { addRightSwipedPost } = useAppContext();
 
   useEffect(() => {
-    const fetchPosts = async () => {
+    const fetchPostsData = async () => {
       if (!user || !user.id) return;
-      
       try {
         const fetchedPosts = await fetchFilteredPosts(user.id);
+        console.log('Fetched posts:', fetchedPosts); // Debug log
         setPosts(fetchedPosts);
       } catch (err) {
         console.error("Failed to fetch posts:", err);
         setPosts([]);
       }
     };
-    
-    fetchPosts();
+    fetchPostsData();
   }, [user]);
 
-  const handleRightSwipe = async () => {
-    if (isAnimating || currentIndex >= posts.length) return;
-    
-    setIsAnimating(true);
-    setAnimationDirection('right');
-    
-    const post = posts[currentIndex];
-    const swipeTime = new Date().toISOString();
-  
-    addRightSwipedPost({ ...post, swipedAt: swipeTime });
-  
+  const handleSwipe = async (dir) => {
+    if (!posts[currentIndex]) return;
+
+    const currentPost = posts[currentIndex];
+    setDirection(dir);
+
     try {
-      await swipePost({
-        postId: post.id,
-        userId: user.id,
-        direction: "RIGHT",
-        swipedAt: swipeTime
-      });
+      if (dir === "right") {
+        const swipeTime = new Date().toISOString();
+        addRightSwipedPost({ ...currentPost, swipedAt: swipeTime });
+        await swipePost({
+          postId: currentPost.id,
+          userId: user.id,
+          direction: "RIGHT",
+          swipedAt: swipeTime,
+        });
+        if (onRightSwipe) onRightSwipe(currentPost, user);
+      } else {
+        await leftSwipePost({
+          postId: currentPost.id,
+          userId: user.id,
+          timestamp: new Date().toISOString(),
+        });
+        if (onLeftSwipe) onLeftSwipe(currentPost, user);
+      }
     } catch (err) {
-      console.error("Failed to save right swipe:", err);
+      console.error(`Failed to save ${dir} swipe:`, err);
     }
-  
-    if (onRightSwipe) onRightSwipe(post, user);
-  
-    // Move to next post after animation
+
     setTimeout(() => {
-      setCurrentIndex(prev => prev + 1);
-      setIsAnimating(false);
-      setAnimationDirection('');
-    }, 500);
+      setCurrentIndex((prev) => {
+        if (dir === "right") return prev + 1;
+        if (dir === "left") return Math.max(prev - 1, 0);
+        return prev;
+      });
+      setDirection(null);
+    }, 600); // matches CSS animation
   };
 
-  const handleLeftSwipe = async () => {
-    if (isAnimating || currentIndex >= posts.length) return;
-    
-    setIsAnimating(true);
-    setAnimationDirection('left');
-    
-    const post = posts[currentIndex];
-    
-    try {
-      await leftSwipePost({
-        postId: post.id,
-        userId: user.id,
-        timestamp: new Date().toISOString(),
-      });
-    } catch (err) {
-      console.error("Failed to save left swipe:", err);
-    }
-    
-    if (onLeftSwipe) onLeftSwipe(post, user);
-    
-    // Move to next post after animation
-    setTimeout(() => {
-      setCurrentIndex(prev => prev + 1);
-      setIsAnimating(false);
-      setAnimationDirection('');
-    }, 500);
-  };
-
-  const currentPost = posts[currentIndex] || null;
-  const nextPost = posts[currentIndex + 1] || null;
+  const currentPost = posts[currentIndex];
+  const nextPost =
+    direction === "right"
+      ? posts[currentIndex + 1]
+      : direction === "left"
+      ? posts[currentIndex - 1]
+      : null;
 
   return (
-    <div className="flex flex-col h-full min-h-screen bg-black">
-      <div className="flex-1 flex items-center justify-center p-4 w-full overflow-hidden">
-        <div className="flex items-center justify-center space-x-8 w-full max-w-4xl">
-          <button
-            onClick={handleLeftSwipe}
-            className="w-16 h-16 bg-gray-800 hover:bg-red-600 text-red-500 hover:text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg disabled:opacity-50 flex-shrink-0"
-            disabled={isAnimating}
-          >
-            ✕
-          </button>
-
-          <div className="w-full max-w-lg relative overflow-hidden h-[600px]">
-            {currentPost ? (
-              <div className="relative w-full h-full">
-                {/* Current Card */}
-                <div 
-                  className={`absolute inset-0 transition-all duration-500 ease-out ${
-                    isAnimating && animationDirection === 'right' 
-                      ? 'transform translate-x-[120%] rotate-12 opacity-0' 
-                      : isAnimating && animationDirection === 'left'
-                      ? 'transform translate-x-[-120%] -rotate-12 opacity-0'
-                      : 'transform translate-x-0 rotate-0 opacity-100'
-                  }`}
-                  style={{ zIndex: 2 }}
-                >
-                  <Post
-                    post={currentPost}
-                    onRightSwipe={handleRightSwipe}
-                    onLeftSwipe={handleLeftSwipe}
-                  />
+    <div
+      className="feed-wrapper"
+      style={{
+        background:
+          "linear-gradient(to bottom right, #07031c, rgb(71, 85, 105), black)",
+      }}
+    >
+      <div className="feed-center">
+        <div className="card-container">
+          {currentPost && (
+            <div
+              key={currentPost.id}
+              className={`card ${
+                direction === "right"
+                  ? "exit-right"
+                  : direction === "left"
+                  ? "exit-left"
+                  : "active"
+              }`}
+            >
+              <div className="card-header">
+                <div className="user-avatar">
+                  {(currentPost.username || "U")[0].toUpperCase()}
                 </div>
-                
-                {/* Next Card (behind current) */}
-                {nextPost && (
-                  <div 
-                    className={`absolute inset-0 transition-all duration-500 ease-out ${
-                      isAnimating 
-                        ? 'transform scale-100 opacity-100' 
-                        : 'transform scale-95 opacity-80'
-                    }`}
-                    style={{ zIndex: 1 }}
-                  >
-                    <Post
-                      post={nextPost}
-                      onRightSwipe={() => {}}
-                      onLeftSwipe={() => {}}
-                    />
-                  </div>
-                )}
+                <span>{currentPost.username || "User"}</span>
               </div>
-            ) : (
-              <div className="text-center text-gray-400 text-xl py-20">No more posts to show.</div>
-            )}
-          </div>
+              <div className="card-image">
+                <img 
+                  src={currentPost.pimage ? (currentPost.pimage.startsWith('http') ? currentPost.pimage : `http://localhost:8060${currentPost.pimage}`) : ''} 
+                  alt="post"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
+              </div>
+              {currentPost.caption && (
+                <div className="card-caption">{currentPost.caption}</div>
+              )}
+            </div>
+          )}
 
+          {nextPost && (
+            <div
+              key={nextPost.id}
+              className={`card ${
+                direction === "right" ? "enter-from-left" : "enter-from-right"
+              }`}
+            >
+              <div className="card-header">
+                <div className="user-avatar">
+                  {(nextPost.username || "U")[0].toUpperCase()}
+                </div>
+                <span>{nextPost.username || "User"}</span>
+              </div>
+              <div className="card-image">
+                <img 
+                  src={nextPost.pimage ? (nextPost.pimage.startsWith('http') ? nextPost.pimage : `http://localhost:8060${nextPost.pimage}`) : ''} 
+                  alt="post"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
+              </div>
+              {nextPost.caption && (
+                <div className="card-caption">{nextPost.caption}</div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="buttons-container">
           <button
-            onClick={handleRightSwipe}
-            className="w-16 h-16 bg-gray-800 hover:bg-green-600 text-green-500 hover:text-white rounded-full flex items-center justify-center text-2xl font-bold shadow-lg disabled:opacity-50 flex-shrink-0"
-            disabled={isAnimating}
+            onClick={() => handleSwipe("left")}
+            className="swipe-btn shadow-lg"
+            disabled={currentIndex === 0}
           >
-            ♥
+            ⬅
+          </button>
+          <button
+            onClick={() => handleSwipe("right")}
+            className="swipe-btn shadow-lg"
+            disabled={currentIndex >= posts.length - 1}
+          >
+            ➡
           </button>
         </div>
       </div>
